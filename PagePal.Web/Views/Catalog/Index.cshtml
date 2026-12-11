@@ -1,0 +1,91 @@
+@model CatalogIndexViewModel
+@{
+    ViewData["Title"] = "Каталог";
+}
+
+<h1 class="h3 mb-3">Каталог на библиотеката</h1>
+
+<form method="get" asp-controller="Catalog" asp-action="Index" class="row g-2 align-items-end mb-4">
+    <div class="col-md-5">
+        <label class="form-label" for="search">Търсене</label>
+        <input id="search" name="search" value="@Model.Search" class="form-control"
+               placeholder="Заглавие, автор или ISBN" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="genre">Жанр</label>
+        <select id="genre" name="genre" class="form-select">
+            <option value="">Всички жанрове</option>
+            @foreach (var genre in Model.Genres)
+            {
+                <option value="@genre" selected="@(genre == Model.Genre ? "selected" : null)">@genre</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <div class="form-check mt-4">
+            <input id="onlyAvailable" name="onlyAvailable" type="checkbox" value="true"
+                   class="form-check-input" checked="@(Model.OnlyAvailable ? "checked" : null)" />
+            <label for="onlyAvailable" class="form-check-label">Само налични</label>
+        </div>
+    </div>
+    <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary">Търси</button>
+    </div>
+</form>
+
+<p class="text-muted">Намерени заглавия: <strong>@Model.Result.TotalCount</strong></p>
+
+@if (Model.Result.Items.Count == 0)
+{
+    <div class="alert alert-info">Няма намерени заглавия по зададените критерии.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        @foreach (var book in Model.Result.Items)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body d-flex flex-column">
+                        <h2 class="h6 card-title">@book.Title</h2>
+                        <p class="card-text text-muted mb-1">@book.Author</p>
+                        <p class="card-text small text-muted mb-2">@book.Genre &middot; @book.PublishedYear</p>
+                        <p class="card-text small text-muted mb-3">ISBN: @book.Isbn</p>
+
+                        <div class="mt-auto d-flex justify-content-between align-items-center">
+                            <span class="badge @(book.IsAvailable ? "bg-success" : "bg-secondary")">
+                                @(book.IsAvailable ? $"Свободни: {book.AvailableCopies} от {book.TotalCopies}" : "Няма свободни")
+                            </span>
+                            <a class="btn btn-sm btn-outline-primary" asp-controller="Catalog" asp-action="Details" asp-route-id="@book.Id">
+                                Детайли
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.Result.TotalPages > 1)
+    {
+        <nav class="mt-4" aria-label="Страници на каталога">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(Model.Result.HasPrevious ? string.Empty : "disabled")">
+                    <a class="page-link" asp-controller="Catalog" asp-action="Index"
+                       asp-route-search="@Model.Search" asp-route-genre="@Model.Genre"
+                       asp-route-onlyAvailable="@Model.OnlyAvailable"
+                       asp-route-page="@(Model.Result.Page - 1)">Предишна</a>
+                </li>
+                <li class="page-item disabled">
+                    <span class="page-link">@Model.Result.Page / @Model.Result.TotalPages</span>
+                </li>
+                <li class="page-item @(Model.Result.HasNext ? string.Empty : "disabled")">
+                    <a class="page-link" asp-controller="Catalog" asp-action="Index"
+                       asp-route-search="@Model.Search" asp-route-genre="@Model.Genre"
+                       asp-route-onlyAvailable="@Model.OnlyAvailable"
+                       asp-route-page="@(Model.Result.Page + 1)">Следваща</a>
+                </li>
+            </ul>
+        </nav>
+    }
+}

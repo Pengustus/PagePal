@@ -1,8 +1,32 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Начало";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-5 mb-4 bg-light rounded-3 border">
+    <div class="container-fluid py-3">
+        <h1 class="display-6">PagePal</h1>
+        <p class="lead mb-4">
+            Уеб система за управление на библиотечен фонд, заемане на книги и изчакващи списъци.
+        </p>
+        <a class="btn btn-primary btn-lg" asp-controller="Catalog" asp-action="Index">Разгледай каталога</a>
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <a class="btn btn-outline-secondary btn-lg ms-2" asp-controller="Account" asp-action="Register">Регистрирай се</a>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <h2 class="h5">Каталог</h2>
+        <p class="text-muted">Търсене по заглавие, автор, жанр и актуална наличност на всеки екземпляр.</p>
+    </div>
+    <div class="col-md-4">
+        <h2 class="h5">Заемане</h2>
+        <p class="text-muted">Физическите екземпляри се проследяват по уникален инвентарен номер.</p>
+    </div>
+    <div class="col-md-4">
+        <h2 class="h5">Изчакващи опашки</h2>
+        <p class="text-muted">Справедливо подреждане по реда на заявяване (FIFO) при изчерпана наличност.</p>
+    </div>
 </div>
