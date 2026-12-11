@@ -11,9 +11,11 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        // Database Configuration
+        // Database Configuration (connection string comes from .NET User Secrets)
         var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+            ?? throw new InvalidOperationException(
+                "Connection string 'DefaultConnection' not found. Configure it with: " +
+                "dotnet user-secrets set \"ConnectionStrings:DefaultConnection\" \"<connection-string>\" --project PagePal.Web");
 
         builder.Services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlServer(connectionString));
@@ -30,6 +32,18 @@ public class Program
         })
         .AddEntityFrameworkStores<ApplicationDbContext>()
         .AddDefaultTokenProviders();
+
+        // Harden the authentication cookie (httpOnly, SameSite, HTTPS-only outside development)
+        builder.Services.ConfigureApplicationCookie(options =>
+        {
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+                ? CookieSecurePolicy.SameAsRequest
+                : CookieSecurePolicy.Always;
+            options.SlidingExpiration = true;
+            options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        });
 
         // MVC Controllers & Views
         builder.Services.AddControllersWithViews();
