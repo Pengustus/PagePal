@@ -3,6 +3,10 @@ using PagePal.Data.Entities;
 
 namespace PagePal.Data.Repositories;
 
+/// <summary>
+/// Groups the repositories and shares a single <see cref="ApplicationDbContext"/> per request.
+/// The context is owned by dependency injection, so this type must not dispose it.
+/// </summary>
 public class UnitOfWork : IUnitOfWork
 {
     private readonly ApplicationDbContext _context;
@@ -12,7 +16,6 @@ public class UnitOfWork : IUnitOfWork
     private IRepository<Reservation>? _reservations;
     private IRepository<Notification>? _notifications;
     private IRepository<LibraryRule>? _libraryRules;
-    private bool _disposed;
 
     public UnitOfWork(ApplicationDbContext context)
     {
@@ -45,23 +48,5 @@ public class UnitOfWork : IUnitOfWork
     public async Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
     {
         return await _context.Database.BeginTransactionAsync(cancellationToken);
-    }
-
-    public void Dispose()
-    {
-        Dispose(true);
-        GC.SuppressFinalize(this);
-    }
-
-    protected virtual void Dispose(bool disposing)
-    {
-        if (!_disposed)
-        {
-            if (disposing)
-            {
-                _context.Dispose();
-            }
-            _disposed = true;
-        }
     }
 }

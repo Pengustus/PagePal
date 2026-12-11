@@ -3,7 +3,7 @@ using PagePal.Data.Entities;
 
 namespace PagePal.Data.Repositories;
 
-public interface IUnitOfWork : IDisposable
+public interface IUnitOfWork
 {
     IRepository<BookTitle> BookTitles { get; }
     IRepository<BookCopy> BookCopies { get; }

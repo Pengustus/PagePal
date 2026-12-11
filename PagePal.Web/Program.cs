@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PagePal.Data;
 using PagePal.Data.Entities;
+using PagePal.Data.Repositories;
 
 namespace PagePal.Web;
 
@@ -19,6 +20,9 @@ public class Program
 
         builder.Services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlServer(connectionString));
+
+        // Repository / Unit of Work (resolved per request, shares the scoped DbContext)
+        builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         // Identity Configuration with 3 roles (Reader, Librarian, Admin)
         builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
