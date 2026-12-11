@@ -330,6 +330,11 @@ namespace PagePal.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<bool>("IsArchived")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<int>("PublishedYear")
                         .HasColumnType("int");
 
@@ -341,6 +346,8 @@ namespace PagePal.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ISBN");
+
+                    b.HasIndex("IsArchived");
 
                     b.ToTable("BookTitles");
                 });

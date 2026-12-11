@@ -18,6 +18,11 @@ public class BookTitle
 
     public string? CoverImageUrl { get; set; }
 
+    /// <summary>
+    /// Archived titles are hidden from the public catalogue but kept for loan history.
+    /// </summary>
+    public bool IsArchived { get; set; }
+
     public virtual ICollection<BookCopy> Copies { get; set; } = new List<BookCopy>();
 
     public virtual ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();

@@ -34,6 +34,12 @@ public class BookTitleConfiguration : IEntityTypeConfiguration<BookTitle>
         builder.Property(b => b.CoverImageUrl)
             .HasMaxLength(500);
 
+        builder.Property(b => b.IsArchived)
+            .IsRequired()
+            .HasDefaultValue(false);
+
+        builder.HasIndex(b => b.IsArchived);
+
         builder.HasMany(b => b.Copies)
             .WithOne(c => c.BookTitle)
             .HasForeignKey(c => c.BookTitleId)
