@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PagePal.Data;
 using PagePal.Data.Entities;
 using PagePal.Data.Repositories;
+using PagePal.Services;
 
 namespace PagePal.Web;
 
@@ -23,6 +24,9 @@ public class Program
 
         // Repository / Unit of Work (resolved per request, shares the scoped DbContext)
         builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        // Business logic services
+        builder.Services.AddPagePalServices();
 
         // Identity Configuration with 3 roles (Reader, Librarian, Admin)
         builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
