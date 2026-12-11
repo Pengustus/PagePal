@@ -30,6 +30,13 @@ public class ReservationConfiguration : IEntityTypeConfiguration<Reservation>
             .HasForeignKey(r => r.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        // The copy handed to the reader when the queue reaches them. Null while still waiting.
+        builder.HasOne(r => r.BookCopy)
+            .WithMany()
+            .HasForeignKey(r => r.BookCopyId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder.HasIndex(r => r.BookCopyId);
         builder.HasIndex(r => new { r.BookTitleId, r.QueuePosition, r.Status });
         builder.HasIndex(r => r.UserId);
     }

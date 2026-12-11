@@ -473,6 +473,9 @@ namespace PagePal.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("BookCopyId")
+                        .HasColumnType("int");
+
                     b.Property<int>("BookTitleId")
                         .HasColumnType("int");
 
@@ -493,6 +496,8 @@ namespace PagePal.Data.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BookCopyId");
 
                     b.HasIndex("UserId");
 
@@ -595,6 +600,11 @@ namespace PagePal.Data.Migrations
 
             modelBuilder.Entity("PagePal.Data.Entities.Reservation", b =>
                 {
+                    b.HasOne("PagePal.Data.Entities.BookCopy", "BookCopy")
+                        .WithMany()
+                        .HasForeignKey("BookCopyId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("PagePal.Data.Entities.BookTitle", "BookTitle")
                         .WithMany("Reservations")
                         .HasForeignKey("BookTitleId")
@@ -606,6 +616,8 @@ namespace PagePal.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("BookCopy");
 
                     b.Navigation("BookTitle");
 
