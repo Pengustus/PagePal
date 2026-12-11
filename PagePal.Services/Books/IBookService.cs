@@ -16,6 +16,8 @@ public interface IBookService
 
     Task<BookTitleDetails?> GetTitleAsync(int id, CancellationToken cancellationToken = default);
 
+    Task<BookCopyDetails?> GetCopyAsync(int copyId, CancellationToken cancellationToken = default);
+
     Task<ServiceResult<int>> CreateTitleAsync(BookTitleInput input, CancellationToken cancellationToken = default);
 
     Task<ServiceResult> UpdateTitleAsync(int id, BookTitleInput input, CancellationToken cancellationToken = default);

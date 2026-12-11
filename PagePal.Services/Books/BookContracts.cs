@@ -30,6 +30,17 @@ public sealed record BookCopySummary(
     BookCopyStatus Status);
 
 /// <summary>
+/// A physical copy together with the title it belongs to, used by the edit form.
+/// </summary>
+public sealed record BookCopyDetails(
+    int Id,
+    string InventoryNumber,
+    string Condition,
+    BookCopyStatus Status,
+    int BookTitleId,
+    string BookTitleName);
+
+/// <summary>
 /// Full title information including every physical copy.
 /// </summary>
 public sealed record BookTitleDetails(

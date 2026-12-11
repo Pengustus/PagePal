@@ -1,0 +1,78 @@
+@model BookTitleListViewModel
+@{
+    ViewData["Title"] = "Управление на фонда";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Управление на фонда</h1>
+    <a class="btn btn-primary" asp-action="Create">Ново заглавие</a>
+</div>
+
+<form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
+    <div class="col-md-6">
+        <label class="form-label" for="search">Търсене</label>
+        <input id="search" name="search" value="@Model.Search" class="form-control"
+               placeholder="Заглавие, автор или ISBN" />
+    </div>
+    <div class="col-md-3">
+        <div class="form-check mt-4">
+            <input id="includeArchived" name="includeArchived" type="checkbox" value="true"
+                   class="form-check-input" checked="@(Model.IncludeArchived ? "checked" : null)" />
+            <label for="includeArchived" class="form-check-label">Включи архивираните</label>
+        </div>
+    </div>
+    <div class="col-md-3 d-grid">
+        <button type="submit" class="btn btn-outline-primary">Търси</button>
+    </div>
+</form>
+
+@if (Model.Result.Items.Count == 0)
+{
+    <div class="alert alert-info">Няма намерени заглавия.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Заглавие</th>
+                    <th scope="col">Автор</th>
+                    <th scope="col">Жанр</th>
+                    <th scope="col">ISBN</th>
+                    <th scope="col" class="text-center">Екземпляри</th>
+                    <th scope="col" class="text-center">Свободни</th>
+                    <th scope="col">Състояние</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var book in Model.Result.Items)
+                {
+                    <tr>
+                        <td>@book.Title</td>
+                        <td>@book.Author</td>
+                        <td>@book.Genre</td>
+                        <td class="small text-muted">@book.Isbn</td>
+                        <td class="text-center">@book.TotalCopies</td>
+                        <td class="text-center">@book.AvailableCopies</td>
+                        <td>
+                            @if (book.IsArchived)
+                            {
+                                <span class="badge bg-secondary">Архивирано</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Активно</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@book.Id">Детайли</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@book.Id">Редакция</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

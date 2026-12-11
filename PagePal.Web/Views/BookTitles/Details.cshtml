@@ -1,0 +1,122 @@
+@model BookTitleDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title.Title;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Управление на фонда</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Title.Title</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+    <div>
+        <h1 class="h3 mb-1">@Model.Title.Title</h1>
+        <p class="text-muted mb-0">@Model.Title.Author &middot; @Model.Title.Genre &middot; @Model.Title.PublishedYear</p>
+        <p class="small text-muted mb-0">ISBN: @Model.Title.Isbn</p>
+    </div>
+    <div class="text-nowrap">
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Title.Id">Редакция</a>
+        @if (Model.Title.IsArchived)
+        {
+            <form asp-action="Restore" asp-route-id="@Model.Title.Id" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-success">Върни в каталога</button>
+            </form>
+        }
+        else
+        {
+            <form asp-action="Archive" asp-route-id="@Model.Title.Id" method="post" class="d-inline"
+                  onsubmit="return confirm('Да архивираме ли това заглавие? То ще изчезне от каталога за читатели.');">
+                <button type="submit" class="btn btn-outline-danger">Архивирай</button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (Model.Title.IsArchived)
+{
+    <div class="alert alert-warning">Заглавието е архивирано и не се показва в публичния каталог.</div>
+}
+
+<div class="row g-2 mb-4">
+    <div class="col-sm-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="h4 mb-0">@Model.Title.Copies.Count</div>
+                <div class="text-muted small">екземпляра общо</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="h4 mb-0">@Model.Title.AvailableCopies</div>
+                <div class="text-muted small">свободни</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="h4 mb-0">@(Model.Title.Copies.Count - Model.Title.AvailableCopies)</div>
+                <div class="text-muted small">заети, резервирани или изгубени</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0">Екземпляри</h2>
+    @if (!Model.Title.IsArchived)
+    {
+        <a class="btn btn-sm btn-primary" asp-controller="BookCopies" asp-action="Create" asp-route-titleId="@Model.Title.Id">
+            Добави екземпляр
+        </a>
+    }
+</div>
+
+@if (Model.Title.Copies.Count == 0)
+{
+    <div class="alert alert-info">Все още няма добавени екземпляри за това заглавие.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Инвентарен номер</th>
+                    <th scope="col">Състояние</th>
+                    <th scope="col">Статус</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var copy in Model.Title.Copies)
+                {
+                    <tr>
+                        <td>@copy.InventoryNumber</td>
+                        <td>@copy.Condition</td>
+                        <td>
+                            <span class="badge @DisplayNames.CopyStatusBadge(copy.Status)">
+                                @DisplayNames.CopyStatus(copy.Status)
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-controller="BookCopies" asp-action="Edit" asp-route-id="@copy.Id">
+                                Редакция
+                            </a>
+                            <form asp-controller="BookCopies" asp-action="Delete" method="post" class="d-inline"
+                                  onsubmit="return confirm('Да изтрием ли този екземпляр?');">
+                                <input type="hidden" name="id" value="@copy.Id" />
+                                <input type="hidden" name="titleId" value="@Model.Title.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Изтрий</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

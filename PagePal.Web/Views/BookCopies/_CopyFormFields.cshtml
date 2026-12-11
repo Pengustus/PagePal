@@ -1,0 +1,35 @@
+@model BookCopyFormViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<input type="hidden" asp-for="Id" />
+<input type="hidden" asp-for="BookTitleId" />
+<input type="hidden" asp-for="BookTitleName" />
+
+<div class="mb-3">
+    <label class="form-label">Заглавие</label>
+    <input class="form-control" value="@Model.BookTitleName" disabled />
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="InventoryNumber" class="form-label"></label>
+        <input asp-for="InventoryNumber" class="form-control" />
+        <span asp-validation-for="InventoryNumber" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Condition" class="form-label"></label>
+        <input asp-for="Condition" class="form-control" placeholder="Например: Добро, Добро с леки следи" />
+        <span asp-validation-for="Condition" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-4">
+    <label asp-for="Status" class="form-label"></label>
+    <select asp-for="Status" class="form-select"
+            asp-items="@(Model.AllowedStatuses.Select(s => new SelectListItem(DisplayNames.CopyStatus(s), s.ToString())))">
+    </select>
+    <span asp-validation-for="Status" class="text-danger"></span>
+    <div class="form-text">
+        Статусите „Зает“ и „Резервиран“ се управляват автоматично от процеса на заемане и резервиране.
+    </div>
+</div>

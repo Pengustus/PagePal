@@ -117,6 +117,21 @@ public class BookService : IBookService
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<BookCopyDetails?> GetCopyAsync(int copyId, CancellationToken cancellationToken = default)
+    {
+        return await _unitOfWork.BookCopies.Query()
+            .AsNoTracking()
+            .Where(c => c.Id == copyId)
+            .Select(c => new BookCopyDetails(
+                c.Id,
+                c.InventoryNumber,
+                c.Condition,
+                c.Status,
+                c.BookTitleId,
+                c.BookTitle.Title))
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<ServiceResult<int>> CreateTitleAsync(
         BookTitleInput input,
         CancellationToken cancellationToken = default)
