@@ -61,6 +61,35 @@ public class Program
 
         var app = builder.Build();
 
+        // Apply pending migrations and seed initial data
+        using (var scope = app.Services.CreateScope())
+        {
+            var services = scope.ServiceProvider;
+            var logger = services.GetRequiredService<ILogger<Program>>();
+
+            try
+            {
+                var context = services.GetRequiredService<ApplicationDbContext>();
+
+                await context.Database.MigrateAsync();
+                await DbSeeder.SeedCatalogueAsync(context);
+
+                var demoPassword = app.Configuration["Seed:DemoPassword"];
+                if (!string.IsNullOrWhiteSpace(demoPassword))
+                {
+                    await DbSeeder.SeedDemoUsersAsync(
+                        services.GetRequiredService<UserManager<ApplicationUser>>(),
+                        demoPassword,
+                        logger);
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Preparing the database failed.");
+                throw;
+            }
+        }
+
         // Configure HTTP request pipeline
         if (!app.Environment.IsDevelopment())
         {
