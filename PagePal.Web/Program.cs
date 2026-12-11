@@ -36,22 +36,6 @@ public class Program
 
         var app = builder.Build();
 
-        // Seed roles and initial rules
-        using (var scope = app.Services.CreateScope())
-        {
-            var services = scope.ServiceProvider;
-            try
-            {
-                var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
-                await DbInitializer.SeedRolesAsync(roleManager);
-            }
-            catch (Exception ex)
-            {
-                var logger = services.GetRequiredService<ILogger<Program>>();
-                logger.LogError(ex, "An error occurred while seeding Identity roles.");
-            }
-        }
-
         // Configure HTTP request pipeline
         if (!app.Environment.IsDevelopment())
         {
