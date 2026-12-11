@@ -1,4 +1,4 @@
-namespace PagePal.Models
+namespace PagePal.Web.Models
 {
     public class ErrorViewModel
     {

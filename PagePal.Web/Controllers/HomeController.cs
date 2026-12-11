@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using PagePal.Models;
+using PagePal.Web.Models;
 
-namespace PagePal.Controllers
+namespace PagePal.Web.Controllers
 {
     public class HomeController : Controller
     {
